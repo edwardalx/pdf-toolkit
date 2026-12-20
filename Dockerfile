@@ -13,7 +13,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     HOME=/tmp
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    libreoffice-writer fonts-liberation fonts-dejavu-core \
+    ffmpeg libreoffice-writer fonts-liberation fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY backend/requirements.txt ./requirements.txt

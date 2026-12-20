@@ -19,10 +19,11 @@ Stop the app with `docker compose down`. The service restarts automatically afte
 - Merge 2–20 PDF files, with ordering controls.
 - Convert PDF to Word in editable text, appearance-preserving, or hybrid mode.
 - Convert DOCX to PDF with LibreOffice bundled in the container.
+- Extract audio from MP4/M4A/MOV video and convert it to MP3, including mislabeled media files with an `.mp3` extension. Title, artist, and album tags can be set during conversion.
 - Keep generated files available to the originating browser for seven days.
 - Automatically remove expired generated files every hour.
 
-Editable PDF conversion works best for PDFs with selectable text. Scanned documents require OCR and will not produce editable text in the current version. Word-to-PDF accepts `.docx` files.
+Editable PDF conversion works best for PDFs with selectable text. Scanned documents require OCR and will not produce editable text in the current version. Word-to-PDF accepts `.docx` files. Audio conversion requires an audio stream and accepts files up to 100 MB.
 
 ## Development
 
@@ -41,6 +42,8 @@ The backend automatically reads `local.env` at startup. Set `PAPERPLANE_STORAGE_
 ```env
 PAPERPLANE_STORAGE_DIR=%LOCALAPPDATA%/PaperplaneData
 ```
+
+For local audio conversion, install FFmpeg (including `ffprobe`) and ensure both executables are available on `PATH`. The Docker image includes FFmpeg.
 
 Run `npm run build` to type-check the TypeScript app and create the production bundle.
 
