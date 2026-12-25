@@ -39,8 +39,8 @@ export async function downloadResponse(response: Response, fallbackName: string)
   }
 
   const blob = await response.blob();
-  const disposition = response.headers.get('content-disposition') || '';
-  const filename = disposition.match(/filename="?([^";]+)"?/i)?.[1] || fallbackName;
+  // The saved filename is authoritative, including Unicode characters.
+  const filename = fallbackName;
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;

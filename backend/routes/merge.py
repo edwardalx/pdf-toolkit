@@ -2,9 +2,10 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from fastapi import APIRouter, File, Header, HTTPException, UploadFile
+from fastapi import APIRouter, File, Form, Header, HTTPException, UploadFile
 
 from ..config import MAX_MERGE_FILES
+from ..filenames import output_filename
 from ..services.pdf import merge_pdfs
 from ..storage import save_generated_file, validate_workspace_id
 from ..uploads import save_upload
@@ -13,7 +14,7 @@ router = APIRouter()
 
 
 @router.post("/merge")
-async def merge_endpoint(files: list[UploadFile] = File(...), workspace_id: str = Header(alias="X-Workspace-Id")):
+async def merge_endpoint(files: list[UploadFile] = File(...), output_name: str = Form(""), workspace_id: str = Header(alias="X-Workspace-Id")):
     workspace_id = validate_workspace_id(workspace_id)
     if len(files) < 2:
         raise HTTPException(400, "Choose at least two PDFs to merge.")
@@ -28,6 +29,7 @@ async def merge_endpoint(files: list[UploadFile] = File(...), workspace_id: str 
             merge_pdfs(paths, output)
         except ValueError as exc:
             raise HTTPException(400, str(exc)) from exc
-        return save_generated_file(output, "merged.pdf", workspace_id)
+        filename = output_filename(output_name, files[0].filename or "document.pdf", ".pdf", merged=True)
+        return save_generated_file(output, filename, workspace_id)
     finally:
         shutil.rmtree(folder, ignore_errors=True)

@@ -4,6 +4,8 @@ Keep evolving implementation decisions and development notes here. Put stable se
 
 ## Decisions
 
+- All tools accept an optional output filename. Blank names use the original file stem with the output extension; merges use the first PDF's stem plus `-merged.pdf`. MP3 tags are independent of the download name.
+
 - Show tool choices as capsules above a single active panel, defaulting to Merge PDFs. Single-file conversions wait for an explicit Convert action after file selection.
 - Production retained files use `/mnt/both/paperplane` with an application cap of 5 GiB; local Compose retains its named volume. Existing volume contents require a one-time migration.
 

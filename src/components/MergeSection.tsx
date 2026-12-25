@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react';
 import { ArrowDown, ArrowDownToLine, File, Upload, X } from 'lucide-react';
 import { formatSize } from '../utils/files';
+import { OutputNameField } from './OutputNameField';
 
-type Props = { files: File[]; busy: boolean; onAdd: (files: FileList | File[]) => void; onRemove: (index: number) => void; onMove: (index: number, delta: number) => void; onMerge: () => void };
+type Props = { files: File[]; busy: boolean; outputName: string; onOutputName: (name: string) => void; onAdd: (files: FileList | File[]) => void; onRemove: (index: number) => void; onMove: (index: number, delta: number) => void; onMerge: () => void };
 
-export function MergeSection({ files, busy, onAdd, onRemove, onMove, onMerge }: Props) {
+export function MergeSection({ files, busy, outputName, onOutputName, onAdd, onRemove, onMove, onMerge }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   return (
@@ -15,6 +16,7 @@ export function MergeSection({ files, busy, onAdd, onRemove, onMove, onMerge }: 
         <span className="mb-0.5 grid h-[30px] w-[30px] place-items-center rounded-[9px] bg-[#ededff] text-[#596bc2]"><Upload size={19} /></span><span className="text-[13px] font-semibold text-[#39445a]">Drop PDF files here</span><span className="text-[11px] text-[#8a91a0]">or <b className="text-[#5466c2]">browse files</b> · PDF only</span>
       </div>
       {files.length > 0 && <div className="mt-3 overflow-hidden rounded-[9px] border border-[#eceef2]">{files.map((file, index) => <div className="flex items-center gap-2.5 border-b border-[#f0f1f4] px-[11px] py-[9px] last:border-b-0" key={`${file.name}-${file.lastModified}-${index}`}><span className="rounded-[5px] bg-[#fff0f0] p-[5px] text-[8px] font-bold text-[#c65353]">PDF</span><span className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-xs text-[#39445a]">{file.name}<small className="mt-0.5 block text-[10px] text-[#969dab]">{formatSize(file.size)}</small></span><div className="flex gap-[3px]">{[-1, 1].map((delta) => <button key={delta} title={delta < 0 ? 'Move up' : 'Move down'} aria-label={delta < 0 ? 'Move up' : 'Move down'} disabled={busy || index + delta < 0 || index + delta >= files.length} onClick={() => onMove(index, delta)} className="grid place-items-center rounded-[5px] p-[5px] text-[#8f97a5] hover:bg-[#f1f2f6] disabled:cursor-default disabled:opacity-30">{delta < 0 ? <ArrowDown className="rotate-180" size={15} /> : <ArrowDown size={15} />}</button>)}<button title="Remove" aria-label="Remove file" disabled={busy} onClick={() => onRemove(index)} className="grid place-items-center rounded-[5px] p-[5px] text-[#8f97a5] hover:bg-[#f1f2f6] disabled:opacity-30"><X size={16} /></button></div></div>)}</div>}
+      <OutputNameField value={outputName} onChange={onOutputName} disabled={busy} placeholder={`${files[0]?.name.replace(/\.[^.]+$/, '') || 'document'}-merged.pdf`} />
       <div className="mt-[15px] flex items-center justify-between"><span className="text-[11px] text-[#9198a6]">{files.length === 0 ? 'No files selected' : `${files.length} ${files.length === 1 ? 'file' : 'files'} · order shown above`}</span><button className="inline-flex h-[38px] items-center justify-center gap-2 rounded-lg border border-[#344fbd] bg-[#344fbd] px-[14px] text-xs font-semibold text-white shadow-[0_2px_5px_#344fbd22] transition-colors hover:bg-[#2943a9] disabled:cursor-not-allowed disabled:opacity-45" onClick={onMerge} disabled={files.length < 2 || busy}><ArrowDownToLine size={17} />Merge PDFs</button></div>
     </section>
   );
