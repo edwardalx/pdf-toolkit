@@ -4,6 +4,8 @@ Keep evolving implementation decisions and development notes here. Put stable se
 
 ## Decisions
 
+- Video to MP3 fills the output filename from Title, falling back to the source name. Manual filename edits take precedence.
+
 - All tools accept an optional output filename. Blank names use the original file stem with the output extension; merges use the first PDF's stem plus `-merged.pdf`. MP3 tags are independent of the download name.
 
 - Show tool choices as capsules above a single active panel, defaulting to Merge PDFs. Single-file conversions wait for an explicit Convert action after file selection.
