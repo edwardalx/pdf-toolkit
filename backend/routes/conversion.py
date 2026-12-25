@@ -28,9 +28,8 @@ async def pdf_to_word(file: UploadFile = File(...), mode: str = Form("editable")
         except Exception as exc:
             raise HTTPException(400, f"Could not convert this PDF: {exc}") from exc
         return save_generated_file(output, output.name, workspace_id)
-    except Exception:
+    finally:
         shutil.rmtree(folder, ignore_errors=True)
-        raise
 
 
 @router.post("/word-to-pdf")
@@ -48,10 +47,9 @@ async def word_to_pdf(file: UploadFile = File(...), workspace_id: str = Header(a
             raise HTTPException(504, str(exc)) from exc
         except Exception as exc:
             raise HTTPException(400, str(exc)) from exc
-        return save_generated_file(output, f"{source.stem}.pdf", workspace_id)
-    except Exception:
+        return save_generated_file(output, output.name, workspace_id)
+    finally:
         shutil.rmtree(folder, ignore_errors=True)
-        raise
 
 
 @router.post("/video-to-mp3")

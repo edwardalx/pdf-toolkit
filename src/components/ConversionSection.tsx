@@ -1,24 +1,34 @@
-import { useRef, useState } from 'react';
-import { ArrowLeftRight, FileAudio, FileText, FileType2, Plus } from 'lucide-react';
+import { useRef } from 'react';
+import { ArrowRight, FileAudio, FileText, FileType2, Plus, X } from 'lucide-react';
+import { formatSize } from '../utils/files';
+import type { Tool } from './ToolSelector';
 
-type Props = { mode: string; busy: boolean; onModeChange: (mode: string) => void; onPdf: (file: File | undefined) => void; onWord: (file: File | undefined) => void; onAudio: (file: File | undefined, metadata: { title: string; artist: string; album: string }) => void };
-const card = 'rounded-[14px] border border-[#e8eaf0] bg-white p-[18px] shadow-[0_3px_12px_#28375e08] max-[650px]:p-[17px]';
-const secondary = 'inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-[#dfe3eb] bg-white px-[14px] text-xs font-semibold text-[#4857a0] transition-colors hover:border-[#bcc6f0] hover:bg-[#f7f8ff] disabled:cursor-not-allowed disabled:opacity-45';
+type ConversionTool = Exclude<Tool, 'merge'>;
+type Metadata = { title: string; artist: string; album: string };
+type Props = {
+  tool: ConversionTool; mode: string; busy: boolean; file?: File; metadata: Metadata;
+  onModeChange: (mode: string) => void; onFile: (file?: File) => void;
+  onMetadata: (metadata: Metadata) => void; onConvert: () => void;
+};
 
-export function ConversionSection({ mode, busy, onModeChange, onPdf, onWord, onAudio }: Props) {
-  const pdfInput = useRef<HTMLInputElement>(null);
-  const wordInput = useRef<HTMLInputElement>(null);
-  const audioInput = useRef<HTMLInputElement>(null);
-  const [title, setTitle] = useState('');
-  const [artist, setArtist] = useState('');
-  const [album, setAlbum] = useState('');
-  return (
-    <section className="mt-[26px]"><div className="mb-3 flex items-center gap-3 text-[10px] font-bold tracking-[1.5px] text-[#7b8494]"><span>ALSO IN YOUR TOOLKIT</span><span className="h-px flex-1 bg-[#e5e8ee]" /></div>
-      <div className="grid grid-cols-3 gap-[14px] max-[760px]:grid-cols-2 max-[650px]:grid-cols-1">
-        <article className={card}><div className="flex items-center gap-3"><div className="grid h-[38px] w-[38px] place-items-center rounded-[11px] bg-[#eaf2ff] text-[#3970b9]"><FileType2 size={19} /></div><span className="ml-auto font-[Manrope,sans-serif] text-[11px] font-semibold tracking-[.7px] text-[#c3c8d3]">02</span></div><h2 className="mt-[15px] mb-0 font-[Manrope,sans-serif] text-base font-bold tracking-[-.3px] text-[#273145]">PDF to Word</h2><p className="mt-[7px] mb-[13px] min-h-[38px] text-xs leading-[1.55] text-[#858c9a] max-[650px]:min-h-0">Turn a PDF into a Word document. Choose whether to prioritize editing or visual fidelity.</p><label className="mb-[5px] block text-[10px] font-semibold text-[#687386]" htmlFor="mode">Conversion style</label><select id="mode" value={mode} onChange={(event) => onModeChange(event.target.value)} className="mb-[9px] h-[34px] w-full rounded-[7px] border border-[#e1e4eb] bg-[#fbfcfe] px-[9px] text-[11px] text-[#485367]"><option value="editable">Editable text</option><option value="exact">Preserve appearance</option><option value="hybrid">Appearance + text</option></select><input ref={pdfInput} type="file" accept="application/pdf,.pdf" hidden onChange={(event) => { onPdf(event.target.files?.[0]); event.target.value = ''; }} /><button className={secondary} disabled={busy} onClick={() => pdfInput.current?.click()}><Plus size={16} />Choose a PDF</button><div className="mt-2 text-[10px] text-[#a0a6b1]">Editable text may not retain the original layout.</div></article>
-        <article className={card}><div className="flex items-center gap-3"><div className="grid h-[38px] w-[38px] place-items-center rounded-[11px] bg-[#e8f5ed] text-[#3f8562]"><ArrowLeftRight size={19} /></div><span className="ml-auto font-[Manrope,sans-serif] text-[11px] font-semibold tracking-[.7px] text-[#c3c8d3]">03</span></div><h2 className="mt-[15px] mb-0 font-[Manrope,sans-serif] text-base font-bold tracking-[-.3px] text-[#273145]">Word to PDF</h2><p className="mt-[7px] mb-[13px] min-h-[38px] text-xs leading-[1.55] text-[#858c9a] max-[650px]:min-h-0">Convert a <strong>.docx</strong> document to PDF using LibreOffice on your server.</p><div className="mb-[13px] mt-1 flex h-[39px] items-center gap-[9px] text-[#5a78ad]"><FileText size={18} /><span className="text-[9px] font-bold text-[#59687f]">DOCX<small className="mt-0.5 block font-normal text-[#99a0ac]">Word document</small></span><ArrowLeftRight className="ml-auto text-[#a4adbb]" size={15} /><span className="rounded bg-[#fff1f1] p-[5px] text-[9px] font-bold text-[#bd6363]">PDF</span></div><input ref={wordInput} type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden onChange={(event) => { onWord(event.target.files?.[0]); event.target.value = ''; }} /><button className={secondary} disabled={busy} onClick={() => wordInput.current?.click()}><Plus size={16} />Choose a Word file</button><div className="mt-2 text-[10px] text-[#a0a6b1]">DOCX format · LibreOffice included in Docker</div></article>
-        <article className={card}><div className="flex items-center gap-3"><div className="grid h-[38px] w-[38px] place-items-center rounded-[11px] bg-[#fff0e8] text-[#bd7149]"><FileAudio size={19} /></div><span className="ml-auto font-[Manrope,sans-serif] text-[11px] font-semibold tracking-[.7px] text-[#c3c8d3]">04</span></div><h2 className="mt-[15px] mb-0 font-[Manrope,sans-serif] text-base font-bold tracking-[-.3px] text-[#273145]">Video to MP3</h2><p className="mt-[7px] mb-[10px] text-xs leading-[1.55] text-[#858c9a]">Extract audio from MP4/M4A video, or a video file mislabeled as MP3.</p><label className="mb-[3px] block text-[10px] font-semibold text-[#687386]" htmlFor="audio-title">Title</label><input id="audio-title" maxLength={200} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Use the filename if blank" className="mb-2 h-[32px] w-full rounded-[7px] border border-[#e1e4eb] bg-[#fbfcfe] px-[9px] text-[11px] text-[#485367]" /><div className="grid grid-cols-2 gap-2"><div><label className="mb-[3px] block text-[10px] font-semibold text-[#687386]" htmlFor="audio-artist">Artist</label><input id="audio-artist" maxLength={200} value={artist} onChange={(event) => setArtist(event.target.value)} placeholder="Unknown" className="mb-2 h-[32px] w-full rounded-[7px] border border-[#e1e4eb] bg-[#fbfcfe] px-[9px] text-[11px] text-[#485367]" /></div><div><label className="mb-[3px] block text-[10px] font-semibold text-[#687386]" htmlFor="audio-album">Album</label><input id="audio-album" maxLength={200} value={album} onChange={(event) => setAlbum(event.target.value)} placeholder="Unknown" className="mb-2 h-[32px] w-full rounded-[7px] border border-[#e1e4eb] bg-[#fbfcfe] px-[9px] text-[11px] text-[#485367]" /></div></div><input ref={audioInput} type="file" accept=".mp4,.m4a,.m4v,.mov,.mp3,video/mp4,audio/mp4,audio/x-m4a" hidden onChange={(event) => { onAudio(event.target.files?.[0], { title, artist, album }); event.target.value = ''; }} /><button className={`${secondary} mt-1`} disabled={busy} onClick={() => audioInput.current?.click()}><Plus size={16} />Choose video or audio</button><div className="mt-2 text-[10px] text-[#a0a6b1]">MP3 · FFmpeg · up to 100 MB</div></article>
-      </div>
-    </section>
-  );
+const details = {
+  'pdf-to-word': { title: 'PDF to Word', description: 'Convert a PDF to a Word document.', accept: '.pdf,application/pdf', label: 'Choose a PDF', icon: FileType2 },
+  'word-to-pdf': { title: 'Word to PDF', description: 'Convert a DOCX document to PDF.', accept: '.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document', label: 'Choose a Word file', icon: FileText },
+  'video-to-mp3': { title: 'Video to MP3', description: 'Extract audio from a video or audio file.', accept: '.mp4,.m4a,.m4v,.mov,.mp3', label: 'Choose video or audio', icon: FileAudio },
+};
+const field = 'h-9 w-full rounded-lg border border-[#e1e4eb] bg-[#fbfcfe] px-3 text-xs text-[#485367]';
+
+export function ConversionSection({ tool, mode, busy, file, metadata, onModeChange, onFile, onMetadata, onConvert }: Props) {
+  const input = useRef<HTMLInputElement>(null);
+  const { title, description, accept, label, icon: Icon } = details[tool];
+  return <section className="rounded-[14px] border border-[#e8eaf0] bg-white p-[23px] shadow-[0_3px_12px_#28375e08] max-[650px]:p-[17px]">
+    <div className="flex items-center gap-3"><span className="grid h-[38px] w-[38px] place-items-center rounded-[11px] bg-[#eaf2ff] text-[#3970b9]"><Icon size={19} /></span><div><h2 className="m-0 font-[Manrope,sans-serif] text-base font-bold text-[#273145]">{title}</h2><p className="mt-1 mb-0 text-xs text-[#8a91a0]">{description}</p></div></div>
+    {tool === 'pdf-to-word' && <div className="mt-5"><label htmlFor="mode" className="mb-1 block text-xs font-semibold text-[#687386]">Conversion style</label><select id="mode" className={field} value={mode} onChange={(event) => onModeChange(event.target.value)} disabled={busy}><option value="editable">Editable text</option><option value="exact">Preserve appearance</option><option value="hybrid">Appearance + text</option></select></div>}
+    {tool === 'video-to-mp3' && <div className="mt-5 grid gap-3 sm:grid-cols-3">{(['title', 'artist', 'album'] as const).map((key) => <label key={key} className="text-xs font-semibold capitalize text-[#687386]">{key}<input className={`${field} mt-1`} maxLength={200} value={metadata[key]} onChange={(event) => onMetadata({ ...metadata, [key]: event.target.value })} disabled={busy} /></label>)}</div>}
+    <input ref={input} type="file" accept={accept} hidden onChange={(event) => { const selected = event.target.files?.[0]; if (selected) onFile(selected); event.target.value = ''; }} />
+    <div className="mt-5 flex flex-wrap items-center gap-3"><button type="button" disabled={busy} onClick={() => input.current?.click()} className="inline-flex items-center gap-2 rounded-lg border border-[#dfe3eb] px-3 py-2 text-xs font-semibold text-[#4857a0] hover:bg-[#f7f8ff]"><Plus size={16} />{file ? 'Change file' : label}</button>
+      {file && <div className="flex min-w-0 items-center gap-2 rounded-lg bg-[#f5f6ff] px-3 py-2 text-xs text-[#39445a]"><span className="break-all">{file.name} · {formatSize(file.size)}</span><button type="button" aria-label="Remove selected file" disabled={busy} onClick={() => onFile(undefined)}><X size={15} /></button></div>}
+    </div>
+    <div className="mt-5 flex justify-end"><button type="button" disabled={!file || busy} onClick={onConvert} className="inline-flex items-center gap-2 rounded-lg bg-[#344fbd] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#2943a9] disabled:cursor-not-allowed disabled:opacity-45">Convert {title}<ArrowRight size={16} /></button></div>
+  </section>;
 }

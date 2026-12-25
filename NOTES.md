@@ -4,6 +4,9 @@ Keep evolving implementation decisions and development notes here. Put stable se
 
 ## Decisions
 
+- Show tool choices as capsules above a single active panel, defaulting to Merge PDFs. Single-file conversions wait for an explicit Convert action after file selection.
+- Production retained files use `/mnt/both/paperplane` with an application cap of 5 GiB; local Compose retains its named volume. Existing volume contents require a one-time migration.
+
 - Keep the existing Paperplane interface design while organizing the frontend into TypeScript React components styled with Tailwind.
 - Keep FastAPI routes, file handling, configuration, and document conversion services in separate backend modules.
 - Process incoming uploads in per-request temporary folders and remove them after processing.

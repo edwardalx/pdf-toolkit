@@ -2,13 +2,16 @@ from __future__ import annotations
 
 import json
 import shutil
+import threading
 import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import HTTPException
 
-from .config import FILE_RETENTION_DAYS, STORAGE_DIR
+from .config import FILE_RETENTION_DAYS, STORAGE_DIR, STORAGE_LIMIT_BYTES
+
+_save_lock = threading.Lock()
 
 
 def validate_workspace_id(value: str) -> str:
@@ -37,7 +40,17 @@ def _load_metadata(path: Path) -> dict | None:
 
 
 def save_generated_file(source: Path, filename: str, workspace_id: str) -> dict:
+    with _save_lock:
+        return _save_generated_file(source, filename, workspace_id)
+
+
+def _save_generated_file(source: Path, filename: str, workspace_id: str) -> dict:
     STORAGE_DIR.mkdir(parents=True, exist_ok=True)
+    if STORAGE_LIMIT_BYTES > 0:
+        used = sum(path.stat().st_size for path in STORAGE_DIR.iterdir() if path.is_file())
+        # Include a small allowance for the metadata written alongside the output.
+        if used + source.stat().st_size + 4096 > STORAGE_LIMIT_BYTES:
+            raise HTTPException(507, "Paperplane storage is full. Remove saved files or wait for expiry.")
     file_id = uuid.uuid4().hex
     now = _now()
     data_path = STORAGE_DIR / f"{file_id}{source.suffix.lower()}"

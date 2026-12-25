@@ -2,6 +2,15 @@
 # proxy reach Paperplane directly. Keep local development on compose.yaml alone.
 services:
   paperplane:
+    environment:
+      PAPERPLANE_STORAGE_DIR: /data
+      PAPERPLANE_STORAGE_LIMIT_BYTES: "5368709120"
+    volumes:
+      - type: bind
+        source: /mnt/both/paperplane
+        target: /data
+        bind:
+          create_host_path: false
     networks:
       - default
       - campushostels_proxy

@@ -29,6 +29,5 @@ async def merge_endpoint(files: list[UploadFile] = File(...), workspace_id: str 
         except ValueError as exc:
             raise HTTPException(400, str(exc)) from exc
         return save_generated_file(output, "merged.pdf", workspace_id)
-    except Exception:
+    finally:
         shutil.rmtree(folder, ignore_errors=True)
-        raise

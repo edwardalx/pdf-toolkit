@@ -84,6 +84,14 @@ pipeline {
                         # 3. Build and start the stack
                         # ------------------------------------------------------------
                         echo "Building and starting Paperplane..."
+                        if ! mountpoint -q /mnt/both || [ ! -d /mnt/both/paperplane ]; then
+                            echo "Expected mounted drive /mnt/both and prepared /mnt/both/paperplane directory." >&2
+                            exit 1
+                        fi
+                        if [ "$(findmnt -n -o FSTYPE --mountpoint /mnt/both/paperplane)" != ext4 ]; then
+                            echo "Expected ext4 storage mounted at /mnt/both/paperplane." >&2
+                            exit 1
+                        fi
                         docker compose -f compose.yaml -f compose.production.yaml up -d --build --remove-orphans
 
                         # ------------------------------------------------------------

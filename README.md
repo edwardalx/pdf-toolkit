@@ -57,6 +57,19 @@ The app is built as one Docker Compose service: FastAPI serves the compiled Reac
 
 The production FE URL is `https://pdf-gh.giize.com/`; the API is under the same origin at `/api`. The public ports 80 and 443 are owned by the existing `campushostels_nginx` Docker container, so configure that container's mounted Nginx directory at `/home/eobkwaku/jenkins-docker/CampusHostels/nginx/conf.d`, not the host's `/etc/nginx/sites-available`.
 
+### Production storage on the external drive
+
+Production binds `/mnt/both/paperplane` to `/data` in the container and limits retained files and metadata to 5 GiB (5,368,709,120 bytes). This is an application limit, not a filesystem reservation. Temporary conversion files still use `/tmp`. On the exFAT drive, mount the dedicated ext4 image at `/mnt/both/paperplane` and set ownership on the mounted ext4 filesystem to UID/GID 10001. Configure its persistent mount in `/etc/fstab` before deployment. Verify the mount:
+
+```sh
+findmnt /mnt/both
+df -h /mnt/both
+findmnt --mountpoint /mnt/both/paperplane
+ls -ld /mnt/both/paperplane
+```
+
+Existing files in the old Docker volume are not automatically moved. Before the first deployment, identify and back up the old volume and copy its contents (including JSON metadata) into `/mnt/both/paperplane` while Paperplane is stopped. Keep the old volume until the copied files have been verified. Jenkins checks that `/mnt/both` is mounted before starting the production service. Ensure the drive is mounted automatically at boot.
+
 The production overlay [compose.production.yaml](compose.production.yaml) attaches Paperplane to the existing `campushostels_campushostels_net` Docker network. Jenkins deploys with this overlay; the normal `compose.yaml` remains suitable for local development. The Nginx templates proxy to `http://paperplane:8080` over that shared network. Keep the Let's Encrypt certificate for `pdf-gh.giize.com` available in the existing `/etc/letsencrypt` mount. This server issues/renews it using the configured Dynu DNS hooks.
 
 After committing and pushing changes to `trunk`, run the Jenkins deployment so Paperplane joins the shared network. Then install the HTTPS virtual host into the mounted Nginx config directory and reload the container:

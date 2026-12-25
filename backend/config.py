@@ -28,3 +28,4 @@ FRONTEND_DIR = PROJECT_DIR / "frontend"
 storage_dir = os.environ.get("PAPERPLANE_STORAGE_DIR", str(Path(tempfile.gettempdir()) / "paperplane-storage"))
 STORAGE_DIR = Path(os.path.expandvars(storage_dir)).expanduser()
 FILE_RETENTION_DAYS = 7
+STORAGE_LIMIT_BYTES = int(os.environ.get("PAPERPLANE_STORAGE_LIMIT_BYTES", "0"))
